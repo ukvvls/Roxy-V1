@@ -1,0 +1,1580 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="ROXY — نظام الدراسة الشخصي للثانوية العامة المصرية 2026/2027 · علمي علوم">
+<title>ROXY — Study OS 27</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/roxy-192.png">
+<style>
+:root{
+  --bg:#080c14;
+  --bg-elevated:#0e1523;
+  --glass:rgba(20, 29, 46, 0.62);
+  --glass-strong:rgba(24, 35, 55, 0.82);
+  --glass-hover:rgba(32, 46, 72, 0.75);
+  --specular:rgba(255, 255, 255, 0.12);
+  --specular-soft:rgba(255, 255, 255, 0.06);
+  --text:#f5f7fb;
+  --text-secondary:#b6c2d4;
+  --muted:#7f8ea3;
+  --gold:#d8b979;
+  --gold-soft:rgba(216, 185, 121, 0.14);
+  --chem:#5eead4;
+  --phys:#60a5fa;
+  --bio:#c084fc;
+  --arabic:#fbbf24;
+  --english:#fb7185;
+  --radius-xl:28px;
+  --radius-lg:22px;
+  --radius-md:16px;
+  --radius-sm:12px;
+  --spring:cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-glass:0 20px 50px rgba(0, 0, 0, 0.42), inset 0 1px 0 var(--specular);
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{
+  margin:0;
+  background:
+    radial-gradient(900px 540px at 85% -10%, rgba(96, 165, 250, 0.11) 0%, transparent 60%),
+    radial-gradient(800px 500px at 10% 15%, rgba(216, 185, 121, 0.09) 0%, transparent 60%),
+    radial-gradient(700px 500px at 50% 100%, rgba(192, 132, 252, 0.07) 0%, transparent 65%),
+    var(--bg);
+  color:var(--text);
+  font-family:-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Arabic", "Segoe UI", Tahoma, sans-serif;
+  min-height:100vh;
+  line-height:1.6;
+  overflow-x:hidden;
+}
+
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+a{color:var(--gold);text-decoration:none}
+
+/* Layout Shell */
+.shell{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}
+
+/* Sidebar (Desktop Liquid Glass) */
+.sidebar{
+  position:sticky;top:0;height:100vh;
+  padding:24px 16px;
+  background:rgba(11, 17, 29, 0.76);
+  backdrop-filter:blur(28px) saturate(180%);
+  -webkit-backdrop-filter:blur(28px) saturate(180%);
+  border-left:1px solid var(--specular-soft);
+  display:flex;flex-direction:column;gap:20px;z-index:30;
+  overflow-y:auto;
+}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px}
+.brand-orb{
+  width:42px;height:42px;border-radius:14px;
+  background:linear-gradient(145deg, #f0dfb4, #b9934c);
+  color:#111827;font-weight:900;font-size:21px;
+  display:grid;place-items:center;
+  box-shadow:0 8px 24px rgba(216, 185, 121, 0.25), inset 0 1px 1px rgba(255,255,255,0.6);
+}
+.brand-title{font-size:18px;font-weight:800;letter-spacing:2.5px}
+.brand-sub{font-size:10px;color:var(--muted);letter-spacing:1.2px}
+
+.nav-group-label{font-size:10px;font-weight:700;color:var(--muted);padding:0 12px;letter-spacing:1px}
+.nav-list{display:grid;gap:4px}
+.nav-item{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 14px;border-radius:14px;
+  color:var(--text-secondary);font-size:13px;font-weight:500;
+  transition:transform .25s var(--spring), background .25s, color .2s;
+  text-align:right;width:100%;
+}
+.nav-item:hover{background:rgba(255,255,255,0.05);color:var(--text)}
+.nav-item:active{transform:scale(0.97)}
+.nav-item.active{
+  background:linear-gradient(135deg, rgba(255,255,255,0.11), rgba(255,255,255,0.04));
+  color:var(--text);font-weight:700;
+  box-shadow:inset 0 1px 0 var(--specular), 0 6px 20px rgba(0,0,0,0.2);
+}
+.nav-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex-shrink:0}
+.nav-icon{width:22px;text-align:center;font-size:15px;opacity:.9}
+.nav-badge{margin-right:auto;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.side-footer{
+  margin-top:auto;padding:14px;border-radius:18px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid var(--specular-soft);
+  font-size:11px;color:var(--text-secondary);line-height:1.7;
+}
+
+/* Main Content */
+.main{width:100%;max-width:1380px;margin:0 auto;padding:28px clamp(16px,3vw,40px) 110px}
+
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  margin-bottom:28px;
+}
+.eyebrow{font-size:11px;font-weight:700;color:var(--gold);letter-spacing:1.4px}
+.page-title{font-size:clamp(24px,3.2vw,34px);font-weight:800;margin:4px 0 0;letter-spacing:-0.6px}
+.top-actions{display:flex;align-items:center;gap:10px}
+.glass-pill{
+  padding:9px 14px;border-radius:99px;
+  background:var(--glass);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--specular-soft);
+  font-size:12px;color:var(--text-secondary);
+}
+.action-circle{
+  width:40px;height:40px;border-radius:50%;
+  background:var(--glass-strong);
+  border:1px solid var(--specular);
+  display:grid;place-items:center;font-size:18px;color:var(--gold);
+  transition:transform .25s var(--spring);
+}
+.action-circle:active{transform:scale(0.92)}
+
+/* Page Transitions */
+.view{display:none;opacity:0;transform:translateY(10px) scale(0.992)}
+.view.active{display:block;animation:viewEnter .42s var(--spring) forwards}
+@keyframes viewEnter{
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+/* Liquid Glass Panels */
+.glass-panel{
+  background:var(--glass);
+  backdrop-filter:blur(24px) saturate(165%);
+  -webkit-backdrop-filter:blur(24px) saturate(165%);
+  border:1px solid var(--specular-soft);
+  border-radius:var(--radius-lg);
+  padding:22px;
+  box-shadow:var(--shadow-glass);
+  transition:transform .3s var(--spring), border-color .3s;
+}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.panel-title{font-size:16px;font-weight:700;margin:0}
+.panel-sub{font-size:12px;color:var(--muted);margin:3px 0 0}
+
+/* Grids */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.split-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,0.85fr);gap:18px}
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+
+.kpi-card{
+  background:var(--glass);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--specular-soft);
+  border-radius:var(--radius-lg);padding:18px 20px;
+  box-shadow:var(--shadow-glass);
+}
+.kpi-label{font-size:12px;color:var(--text-secondary)}
+.kpi-val{font-size:30px;font-weight:800;margin:8px 0 2px;letter-spacing:-0.8px;font-variant-numeric:tabular-nums}
+.kpi-foot{font-size:11px;color:var(--muted)}
+
+/* Continue Learning Hero Banner */
+.resume-banner{
+  background:linear-gradient(135deg, rgba(216,185,121,0.14), rgba(20,29,46,0.75));
+  border:1px solid rgba(216,185,121,0.28);
+  border-radius:var(--radius-xl);padding:22px 24px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  margin-bottom:18px;box-shadow:var(--shadow-glass);
+}
+.resume-tag{font-size:11px;font-weight:700;color:var(--gold);letter-spacing:1px}
+.resume-title{font-size:18px;font-weight:800;margin:4px 0}
+.resume-meta{font-size:12px;color:var(--text-secondary)}
+
+/* Progress Bars */
+.progress-track{height:8px;border-radius:99px;background:rgba(255,255,255,0.07);overflow:hidden}
+.progress-fill{height:100%;border-radius:99px;transition:width .6s var(--spring)}
+.subject-row{
+  display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:12px;align-items:center;
+  padding:10px 12px;border-radius:14px;cursor:pointer;
+  transition:background .2s;
+}
+.subject-row:hover{background:rgba(255,255,255,0.04)}
+.subject-name{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+.subject-pct{font-size:12px;color:var(--text-secondary);text-align:left;font-variant-numeric:tabular-nums}
+
+/* Buttons & Inputs */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 18px;border-radius:14px;font-size:13px;font-weight:700;
+  background:linear-gradient(135deg, #e5c98b, #b9934c);color:#111827;
+  box-shadow:0 6px 20px rgba(216,185,121,0.22);
+  transition:transform .2s var(--spring), opacity .2s;
+}
+.btn:active{transform:scale(0.96)}
+.btn-glass{
+  background:rgba(255,255,255,0.08);color:var(--text);
+  border:1px solid var(--specular);box-shadow:none;
+}
+.btn-danger{background:rgba(244,63,94,0.16);color:#fda4af;border:1px solid rgba(244,63,94,0.3);box-shadow:none}
+.btn-sm{padding:7px 12px;font-size:12px;border-radius:11px}
+
+input,select,textarea{
+  width:100%;padding:12px 14px;border-radius:14px;
+  background:rgba(9, 14, 24, 0.72);
+  border:1px solid var(--specular-soft);
+  color:var(--text);font-size:13px;outline:none;
+  transition:border-color .2s, background .2s;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba(13, 20, 34, 0.9)}
+label{display:block;font-size:12px;color:var(--text-secondary);margin-bottom:6px}
+.field{margin-bottom:14px}
+
+/* Subject Dedicated Page Architecture */
+.subject-hero{
+  border-radius:var(--radius-xl);padding:26px;margin-bottom:18px;
+  background:var(--glass-strong);border:1px solid var(--specular);
+  box-shadow:var(--shadow-glass);
+}
+.subject-hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.teacher-chip{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 12px;border-radius:99px;
+  background:rgba(255,255,255,0.06);border:1px solid var(--specular);
+  font-size:12px;color:var(--text-secondary);margin-top:8px;
+}
+
+/* Segmented Control (iOS Style) */
+.segmented{
+  display:inline-flex;padding:4px;border-radius:14px;
+  background:rgba(0,0,0,0.32);border:1px solid var(--specular-soft);
+  margin-bottom:18px;flex-wrap:wrap;gap:4px;
+}
+.seg-btn{
+  padding:8px 16px;border-radius:10px;font-size:12px;font-weight:600;
+  color:var(--text-secondary);transition:all .25s var(--spring);
+}
+.seg-btn.active{
+  background:rgba(255,255,255,0.12);color:var(--text);
+  box-shadow:0 2px 10px rgba(0,0,0,0.25), inset 0 1px 0 var(--specular);
+}
+
+/* Accordion Units & Lessons */
+.unit-card{
+  background:var(--glass);border:1px solid var(--specular-soft);
+  border-radius:var(--radius-lg);margin-bottom:12px;overflow:hidden;
+}
+.unit-header{
+  width:100%;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  text-align:right;transition:background .2s;
+}
+.unit-header:hover{background:rgba(255,255,255,0.03)}
+.unit-title{font-size:15px;font-weight:700}
+.unit-meta{font-size:12px;color:var(--muted);margin-top:2px}
+.unit-body{display:none;padding:0 16px 16px;border-top:1px solid var(--specular-soft)}
+.unit-card.open .unit-body{display:block;animation:viewEnter .3s var(--spring)}
+
+.lesson-item{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:13px 14px;margin-top:10px;border-radius:15px;
+  background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);
+  transition:background .2s, transform .2s var(--spring);
+}
+.lesson-item:hover{background:rgba(255,255,255,0.06)}
+.lesson-left{display:flex;align-items:flex-start;gap:12px;flex:1;min-width:0}
+.lesson-check{width:20px;height:20px;accent-color:var(--gold);margin-top:2px;cursor:pointer;flex-shrink:0}
+.lesson-name{font-size:13.5px;font-weight:600;color:var(--text)}
+.lesson-item.done .lesson-name{text-decoration:line-through;color:var(--muted)}
+.lesson-teacher{font-size:11.5px;color:var(--muted);margin-top:3px}
+.lesson-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap}
+
+.link-pill{
+  padding:6px 11px;border-radius:10px;font-size:11.5px;font-weight:700;
+  background:rgba(216,185,121,0.14);color:var(--gold);
+  border:1px solid rgba(216,185,121,0.28);
+  transition:transform .2s var(--spring), background .2s;
+}
+.link-pill:hover{background:rgba(216,185,121,0.24)}
+.link-pill.unverified{
+  background:rgba(255,255,255,0.04);color:var(--muted);
+  border-color:var(--specular-soft);cursor:default;
+}
+
+/* Tasks & Countdown */
+.task-row{
+  display:flex;align-items:center;gap:12px;padding:13px 14px;
+  border-radius:15px;background:rgba(255,255,255,0.03);
+  border:1px solid var(--specular-soft);margin-bottom:8px;
+}
+.task-row.done span{text-decoration:line-through;color:var(--muted)}
+.countdown-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.cd-box{
+  padding:14px 8px;border-radius:16px;text-align:center;
+  background:rgba(0,0,0,0.28);border:1px solid var(--specular-soft);
+}
+.cd-box b{display:block;font-size:24px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.cd-box span{font-size:11px;color:var(--muted)}
+
+/* Weekly Chart Bars */
+.week-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:140px;padding-top:16px}
+.w-col{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.w-bar{width:100%;max-width:34px;border-radius:10px;background:linear-gradient(180deg, var(--gold), rgba(216,185,121,0.35));min-height:6px;transition:height .5s var(--spring)}
+.w-lbl{font-size:11px;color:var(--muted)}
+
+/* Mobile Floating Tab Bar (iOS 27 Style) */
+.mobile-dock{
+  display:none;position:fixed;bottom:14px;left:14px;right:14px;z-index:50;
+  background:rgba(16, 23, 38, 0.84);
+  backdrop-filter:blur(28px) saturate(190%);
+  -webkit-backdrop-filter:blur(28px) saturate(190%);
+  border:1px solid var(--specular);
+  border-radius:26px;padding:8px 10px;
+  box-shadow:0 16px 40px rgba(0,0,0,0.55);
+  justify-content:space-around;align-items:center;
+}
+.dock-btn{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:10px;color:var(--muted);padding:6px 10px;border-radius:16px;
+  transition:color .2s, transform .2s var(--spring);
+}
+.dock-btn.active{color:var(--gold);background:rgba(216,185,121,0.1)}
+.dock-btn i{font-style:normal;font-size:17px}
+
+/* Subject Quick Switcher Strip on Mobile */
+.mobile-subjects{display:none;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:14px;scrollbar-width:none}
+.mobile-subjects::-webkit-scrollbar{display:none}
+.msub-pill{
+  padding:8px 14px;border-radius:99px;white-space:nowrap;font-size:12px;font-weight:700;
+  background:var(--glass);border:1px solid var(--specular-soft);color:var(--text-secondary);
+}
+.msub-pill.active{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
+
+.toast{
+  position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-20px);
+  background:rgba(26, 37, 58, 0.94);backdrop-filter:blur(20px);
+  border:1px solid var(--gold);color:var(--text);
+  padding:11px 20px;border-radius:99px;font-size:13px;font-weight:600;
+  box-shadow:0 12px 32px rgba(0,0,0,0.45);
+  opacity:0;pointer-events:none;transition:all .3s var(--spring);z-index:100;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:980px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .mobile-dock{display:flex}
+  .mobile-subjects{display:flex}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .split-grid,.two-col{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .resume-banner{flex-direction:column;align-items:flex-start}
+  .lesson-item{flex-direction:column;align-items:flex-start}
+  .lesson-actions{width:100%;justify-content:flex-end}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:0.01ms !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- Desktop Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-orb">R</div>
+      <div>
+        <div class="brand-title">ROXY</div>
+        <div class="brand-sub">STUDY OS · 2027</div>
+      </div>
+    </div>
+
+    <div class="nav-group-label">المساحة الرئيسية</div>
+    <nav class="nav-list">
+      <button class="nav-item active" data-route="dashboard"><span class="nav-icon">⌂</span>الرئيسية</button>
+      <button class="nav-item" data-route="plan"><span class="nav-icon">▦</span>خطة المذاكرة</button>
+      <button class="nav-item" data-route="tasks"><span class="nav-icon">✓</span>المهام اليومية</button>
+      <button class="nav-item" data-route="analytics"><span class="nav-icon">▥</span>التقدم والإحصائيات</button>
+    </nav>
+
+    <div class="nav-group-label">المواد الدراسية (علمي علوم)</div>
+    <nav class="nav-list" id="sidebarSubjects"></nav>
+
+    <div class="nav-group-label">النظام</div>
+    <nav class="nav-list">
+      <button class="nav-item" data-route="settings"><span class="nav-icon">⚙</span>الإعدادات والنسخ</button>
+    </nav>
+
+    <div class="side-footer">
+      <strong>الثانوية العامة 2026/2027</strong><br>
+      الحد اليومي: <span id="sideLimit">180</span> دقيقة<br>
+      المتبقي للامتحان: <span id="sideCountdown" style="color:var(--gold);font-weight:700">—</span>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow" id="topEyebrow">CLASS OF 2027 · EGYPTIAN THANAWEYA</div>
+        <h1 class="page-title" id="topTitle">لوحة المتابعة</h1>
+      </div>
+      <div class="top-actions">
+        <div class="glass-pill" id="todayDatePill">—</div>
+        <button class="action-circle" id="quickTaskBtn" title="إضافة مهمة سريعة">＋</button>
+      </div>
+    </header>
+
+    <!-- Mobile Subject Bar -->
+    <div class="mobile-subjects" id="mobileSubjectPills"></div>
+
+    <!-- 1. DASHBOARD -->
+    <section class="view active" id="view-dashboard">
+      <div class="resume-banner" id="resumeBanner">
+        <div>
+          <div class="resume-tag">متابعة الدراسة من حيث توقفت</div>
+          <div class="resume-title" id="resumeLessonTitle">ابدأ أول درس في خطتك الدراسية</div>
+          <div class="resume-meta" id="resumeLessonMeta">اختر مادة من القائمة لبدء تسجيل تقدمك الفعلي</div>
+        </div>
+        <button class="btn" id="resumeActionBtn">فتح المادة ←</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">الإنجاز الكلي للمنهج</div>
+          <div class="kpi-val" id="kpiOverall">0%</div>
+          <div class="kpi-foot" id="kpiLessonsRatio">0 من 0 درس</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">مذاكرة اليوم</div>
+          <div class="kpi-val" id="kpiTodayMins">0 د</div>
+          <div class="kpi-foot" id="kpiLimitNote">من أصل 180 دقيقة</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">مهام اليوم المكتملة</div>
+          <div class="kpi-val" id="kpiTasksDone">0</div>
+          <div class="kpi-foot">إنجازات مسجلة اليوم</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">العد التنازلي للامتحان</div>
+          <div class="kpi-val" id="kpiDaysLeft">—</div>
+          <div class="kpi-foot" id="kpiTargetDate">15 يونيو 2027</div>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div style="display:grid;gap:18px">
+          <div class="glass-panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">تقدم المواد الدراسية</h2>
+                <p class="panel-sub">اضغط على أي مادة لفتح صفحتها الكاملة ودروسها</p>
+              </div>
+            </div>
+            <div id="dashboardSubjectBars"></div>
+          </div>
+
+          <div class="glass-panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">مهام اليوم</h2>
+                <p class="panel-sub">خطوات مركزة ضمن سقف 3 ساعات يوميًا</p>
+              </div>
+              <button class="btn btn-glass btn-sm" data-route="tasks">إدارة المهام</button>
+            </div>
+            <div id="dashboardTasks"></div>
+          </div>
+        </div>
+
+        <div style="display:grid;gap:18px;align-content:start">
+          <div class="glass-panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">موعد الامتحان المستهدف</h2>
+                <p class="panel-sub">15 يونيو 2027 (قابل للتعديل من الإعدادات)</p>
+              </div>
+            </div>
+            <div class="countdown-row" id="countdownBoxes"></div>
+          </div>
+
+          <div class="glass-panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">توزيع الوقت اليومي</h2>
+                <p class="panel-sub">توزيع الـ 180 دقيقة على المواد الخمس</p>
+              </div>
+              <button class="btn btn-glass btn-sm" data-route="plan">تعديل</button>
+            </div>
+            <div id="dashboardSplitList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2–6. DEDICATED SUBJECT VIEW -->
+    <section class="view" id="view-subject">
+      <div id="subjectContainer"></div>
+    </section>
+
+    <!-- 7. STUDY PLAN -->
+    <section class="view" id="view-plan">
+      <div class="split-grid">
+        <div class="glass-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">خارطة الطريق للعام الدراسي 2026/2027</h2>
+              <p class="panel-sub">تقسيم زمني واقعي بمعدل 3 ساعات يوميًا</p>
+            </div>
+          </div>
+          <div style="display:grid;gap:12px">
+            <div class="task-row" style="align-items:flex-start">
+              <strong style="color:var(--gold)">01</strong>
+              <div><strong>ديسمبر 2026 · التأسيس وبداية المنهج</strong><div class="panel-sub">مراجعة الأساسيات في الكيمياء والفيزياء والنحو، وبدء الأبواب الأولى بانتظام.</div></div>
+            </div>
+            <div class="task-row" style="align-items:flex-start">
+              <strong style="color:var(--gold)">02</strong>
+              <div><strong>يناير – فبراير 2027 · المرور الأول على المنهج</strong><div class="panel-sub">إنهاء شرح الدروس الأساسية وحل تدريبات كل درس أولًا بأول.</div></div>
+            </div>
+            <div class="task-row" style="align-items:flex-start">
+              <strong style="color:var(--gold)">03</strong>
+              <div><strong>مارس – أبريل 2027 · المراجعات الجزئية وحل الكتب الخارجية</strong><div class="panel-sub">مراجعة كل باب مع مدرس المادة وحل بنوك الأسئلة.</div></div>
+            </div>
+            <div class="task-row" style="align-items:flex-start">
+              <strong style="color:var(--gold)">04</strong>
+              <div><strong>مايو – 15 يونيو 2027 · الامتحانات الشاملة</strong><div class="panel-sub">حل امتحانات الأعوام السابقة والنماذج الاسترشادية للوزارة.</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-panel">
+          <h2 class="panel-title" style="margin-bottom:14px">توزيع الدقائق اليومية</h2>
+          <p class="panel-sub" style="margin-bottom:14px">تأكد أن مجموع الدقائق لا يتجاوز الحد اليومي (<span id="planLimitDisplay">180</span> دقيقة).</p>
+          <div id="planSplitInputs"></div>
+          <button class="btn" id="saveSplitBtn" style="width:100%;margin-top:8px">حفظ توزيع الوقت</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. DAILY TASKS -->
+    <section class="view" id="view-tasks">
+      <div class="split-grid">
+        <div class="glass-panel">
+          <h2 class="panel-title" style="margin-bottom:14px">إضافة مهمة مذاكرة</h2>
+          <div class="field">
+            <label>عنوان المهمة</label>
+            <input type="text" id="newTaskTitle" placeholder="مثال: مذاكرة الدرس الأول عناصر انتقالية + حل 20 سؤال">
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <label>المادة</label>
+              <select id="newTaskSubject"></select>
+            </div>
+            <div class="field">
+              <label>المدة (بالدقائق)</label>
+              <input type="number" id="newTaskMins" min="5" max="180" value="45">
+            </div>
+          </div>
+          <button class="btn" id="addTaskBtn">إضافة إلى مهام اليوم</button>
+        </div>
+
+        <div class="glass-panel">
+          <h2 class="panel-title">مؤشر الالتزام اليومي</h2>
+          <div class="kpi-val" id="tasksPageMins">0 د</div>
+          <p class="panel-sub" id="tasksPageStatus" style="margin-bottom:14px">ابدأ بتسجيل أول جلسة مذاكرة</p>
+          <div class="progress-track"><div class="progress-fill" id="tasksPageBar" style="width:0%;background:var(--gold)"></div></div>
+        </div>
+      </div>
+
+      <div class="glass-panel" style="margin-top:18px">
+        <div class="panel-head">
+          <h2 class="panel-title">قائمة مهام اليوم</h2>
+          <button class="btn btn-glass btn-sm" id="clearTodayTasksBtn">مسح مهام اليوم</button>
+        </div>
+        <div id="fullTasksList"></div>
+      </div>
+    </section>
+
+    <!-- 9. ANALYTICS -->
+    <section class="view" id="view-analytics">
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">الدروس المكتملة</div><div class="kpi-val" id="statLessons">0</div><div class="kpi-foot">من إجمالي المنهج</div></div>
+        <div class="kpi-card"><div class="kpi-label">المهام المنجزة</div><div class="kpi-val" id="statTasks">0</div><div class="kpi-foot">جلسات مسجلة</div></div>
+        <div class="kpi-card"><div class="kpi-label">إجمالي الدقائق</div><div class="kpi-val" id="statMinutes">0</div><div class="kpi-foot">وقت مذاكرة فعلي</div></div>
+        <div class="kpi-card"><div class="kpi-label">أيام النشاط</div><div class="kpi-val" id="statDays">0</div><div class="kpi-foot">أيام تم فيها إنجاز</div></div>
+      </div>
+
+      <div class="split-grid">
+        <div class="glass-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">نشاط آخر 7 أيام (بالدقائق)</h2>
+              <p class="panel-sub">محسوب تلقائيًا من مهامك المكتملة</p>
+            </div>
+          </div>
+          <div class="week-bars" id="weeklyChart"></div>
+        </div>
+
+        <div class="glass-panel">
+          <h2 class="panel-title" style="margin-bottom:14px">نسبة الإنجاز حسب المادة</h2>
+          <div id="analyticsSubjectBars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. SETTINGS -->
+    <section class="view" id="view-settings">
+      <div class="two-col">
+        <div class="glass-panel">
+          <h2 class="panel-title" style="margin-bottom:14px">إعدادات الخطة والامتحان</h2>
+          <div class="field">
+            <label>موعد الامتحان المستهدف</label>
+            <input type="date" id="settingExamDate" value="2027-06-15">
+          </div>
+          <div class="field">
+            <label>الحد الأقصى للمذاكرة يوميًا (بالدقائق)</label>
+            <input type="number" id="settingDailyLimit" min="30" max="600" value="180">
+          </div>
+          <button class="btn" id="saveSettingsBtn">حفظ الإعدادات</button>
+        </div>
+
+        <div class="glass-panel">
+          <h2 class="panel-title" style="margin-bottom:10px">النسخ الاحتياطي واستعادة البيانات</h2>
+          <p class="panel-sub" style="margin-bottom:16px">
+            بياناتك محفوظة محليًا على هذا المتصفح (`localStorage`). لا توجد خوادم خارجية. صدّر نسخة JSON دوريًا للحفاظ على تقدمك.
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn" id="exportJsonBtn">تصدير نسخة احتياطية (JSON)</button>
+            <label class="btn btn-glass" style="cursor:pointer;margin:0">
+              استيراد نسخة احتياطية
+              <input type="file" id="importJsonInput" accept="application/json" hidden>
+            </label>
+          </div>
+          <hr style="border:none;border-top:1px solid var(--specular-soft);margin:18px 0">
+          <button class="btn btn-danger btn-sm" id="factoryResetBtn">إعادة ضبط المصنع</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Mobile Bottom Floating Dock -->
+<nav class="mobile-dock">
+  <button class="dock-btn active" data-route="dashboard"><i>⌂</i>الرئيسية</button>
+  <button class="dock-btn" data-route="subject:arabic"><i>◈</i>المواد</button>
+  <button class="dock-btn" data-route="plan"><i>▦</i>الخطة</button>
+  <button class="dock-btn" data-route="tasks"><i>✓</i>المهام</button>
+  <button class="dock-btn" data-route="analytics"><i>▥</i>التقدم</button>
+  <button class="dock-btn" data-route="settings"><i>⚙</i>الإعدادات</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+const CURRICULUM = [
+  {
+    id: 'arabic',
+    name: 'اللغة العربية',
+    icon: 'ع',
+    color: 'var(--arabic)',
+    teacher: 'أ. محمد صلاح (بسطتهالك)',
+    channelUrl: 'https://www.youtube.com/@basttahalk',
+    desc: 'منهج اللغة العربية للثانوية العامة: النحو، البلاغة، الأدب، النصوص، القراءة المتحررة، والتعبير.',
+    units: [
+      {
+        id: 'ar-u1',
+        title: 'النحو — الوحدة الأولى: النطق والإملاء',
+        lessons: [
+          { id: 'ar-1-1', title: 'همزة القطع وألف الوصل واللام الشمسية والقمرية', teacher: 'أ. محمد صلاح', videoUrl: 'https://www.youtube.com/@basttahalk/playlists', verified: false, hwUrl: '' },
+          { id: 'ar-1-2', title: 'الفرق بين التاء المربوطة والمفتوحة والهاء وأحكام الهمزات', teacher: 'أ. محمد صلاح', videoUrl: 'https://www.youtube.com/@basttahalk/playlists', verified: false, hwUrl: '' }
+        ]
+      },
+      {
+        id: 'ar-u2',
+        title: 'النحو — الوحدة الثانية: الأبنية (المشتقات والمصادر)',
+        lessons: [
+          { id: 'ar-2-1', title: 'اسم الفاعل وصيغ المبالغة واسم المفعول وإعمالهم', teacher: 'أ. محمد صلاح', videoUrl: 'https://www.youtube.com/@basttahalk/playlists', verified: false, hwUrl: '' },
+          { id: 'ar-2-2', title: 'اسما الزمان والمكان واسم الآلة واسم التفضيل', teacher: 'أ. محمد صلاح', videoUrl: 'https://www.youtube.com/@basttahalk/playlists', verified: false, hwUrl: '' },
+          { id: 'ar-2-3', title: 'المصادر الصريحة والمؤولة والميمي والصناعي والاسم المقصور والمنقوص والممدود', teacher: 'أ. محمد صلاح', videoUrl: 'https://www.youtube.com/@basttahalk/playlists', verified: false, hwUrl: '' }
+        ]
+      },
+      {
+        id: 'ar-u3',
+        title: 'النحو — الوحدة الثالثة: النواسخ والجملة الاسمية',
+        lessons: [
+          { id: 'ar-3-1', title: 'المبتدأ والخبر وأحكام التقديم والتأخير', teacher: 'أ. محمد صلاح', videoUrl: 'https://www.youtube.com/@basttahalk/playlists', verified: false, hwUrl: '' },
+          { id: 'ar-3-2', title: 'كان وأخواتها وكاد وأخواتها وإن وأخواتها ولا النافية للجنس', teacher: 'أ. محمد صلاح', videoUrl: 'https://www.youtube.com/@basttahalk/playlists', verified: false, hwUrl: '' }
+        ]
+      },
+      {
+        id: 'ar-u4',
+        title: 'النحو — الوحدات الرابعة إلى السابعة (المنصوبات والأدوات والممنوع من الصرف)',
+        lessons: [
+          { id: 'ar-4-1', title: 'المفاعيل الخمسة والحال والتمييز والاستثناء', teacher: 'أ. محمد صلاح', videoUrl: 'https://www.youtube.com/@basttahalk/playlists', verified: false, hwUrl: '' },
+          { id: 'ar-4-2', title: 'إعراب الفعل المضارع (النصب والجزم واقتران جواب الشرط بالفاء والتوكيد)', teacher: 'أ. محمد صلاح', videoUrl: 'https://www.youtube.com/@basttahalk/playlists', verified: false, hwUrl: '' },
+          { id: 'ar-4-3', title: 'الأدوات (كم الاستفهامية والخبرية، حروف الجر الزائدة، لا النافية، الممنوع من الصرف)', teacher: 'أ. محمد صلاح', videoUrl: 'https://www.youtube.com/@basttahalk/playlists', verified: false, hwUrl: '' }
+        ]
+      },
+      {
+        id: 'ar-u5',
+        title: 'البلاغة والأدب والنصوص والقراءة المتحررة',
+        lessons: [
+          { id: 'ar-5-1', title: 'التجربة الشعرية والوحدة الفنية والصور الجزئية والكلية', teacher: 'أ. محمد صلاح', videoUrl: 'https://www.youtube.com/@basttahalk/playlists', verified: false, hwUrl: '' },
+          { id: 'ar-5-2', title: 'المدارس الشعرية (الإحياء والبعث، الاتجاه الوجداني، الديوان، أبوللو، المهاجر، الواقعية)', teacher: 'أ. محمد صلاح', videoUrl: 'https://www.youtube.com/@basttahalk/playlists', verified: false, hwUrl: '' },
+          { id: 'ar-5-3', title: 'فنون النثر (المقال، الرواية، القصة القصيرة، المسرحية) والتدريب على القراءة المتحررة', teacher: 'أ. محمد صلاح', videoUrl: 'https://www.youtube.com/@basttahalk/playlists', verified: false, hwUrl: '' }
+        ]
+      }
+    ],
+    revisions: [
+      { title: 'قوائم التشغيل الرسمية — أ. محمد صلاح (بسطتهالك)', note: 'تضم شروحات النحو والبلاغة والأدب والمراجعات النهائية', url: 'https://www.youtube.com/@basttahalk/playlists' },
+      { title: 'بوابة التعليم الإلكتروني — وزارة التربية والتعليم', note: 'الكتاب المدرسي الرسمي والنماذج الاسترشادية', url: 'https://moe.gov.eg/ar/elearningenterypage/e-learning/' }
+    ],
+    books: [
+      { name: 'كتاب الامتحان في اللغة العربية (شرح + تدريبات)', type: 'كتاب خارجي وتدريبات', url: 'https://www.elomtehan.com/' },
+      { name: 'كتاب كيان في اللغة العربية', type: 'بنك أسئلة وتدريبات', url: 'https://moe.gov.eg/' }
+    ]
+  },
+  {
+    id: 'english',
+    name: 'اللغة الإنجليزية',
+    icon: 'En',
+    color: 'var(--english)',
+    teacher: 'أ. جينو (Mr. Geno)',
+    channelUrl: 'https://www.youtube.com/results?search_query=مستر+جينو+انجليزي+ثالثة+ثانوي',
+    desc: 'منهج اللغة الإنجليزية للصف الثالث الثانوي: القواعد والمفردات (Units 1–12)، قصة Great Expectations، ومهارات الترجمة والمقال.',
+    units: [
+      {
+        id: 'en-u1',
+        title: 'Module 1: Units 1 – 3 (Past Tenses, Perfect Tenses & Future)',
+        lessons: [
+          { id: 'en-1-1', title: 'Unit 1: Read all about it (Past Simple, Continuous & Present Perfect)', teacher: 'أ. جينو', videoUrl: '', verified: false, hwUrl: '' },
+          { id: 'en-1-2', title: 'Unit 2: Her story (Past Perfect & Comparative/Superlative)', teacher: 'أ. جينو', videoUrl: '', verified: false, hwUrl: '' },
+          { id: 'en-1-3', title: 'Unit 3: Beyond imagination (Future Forms & Tenses)', teacher: 'أ. جينو', videoUrl: '', verified: false, hwUrl: '' }
+        ]
+      },
+      {
+        id: 'en-u2',
+        title: 'Module 2: Units 4 – 6 (Modals, Phrasal Verbs & Causative)',
+        lessons: [
+          { id: 'en-2-1', title: 'Unit 4: Taking care of ourselves (Making Suggestions & Modal Verbs)', teacher: 'أ. جينو', videoUrl: '', verified: false, hwUrl: '' },
+          { id: 'en-2-2', title: 'Unit 5: The future of work (Phrasal Verbs & Verb + ing / to + inf)', teacher: 'أ. جينو', videoUrl: '', verified: false, hwUrl: '' },
+          { id: 'en-2-3', title: 'Unit 6: Let’s get it done! (Causative Verbs: have / get)', teacher: 'أ. جينو', videoUrl: '', verified: false, hwUrl: '' }
+        ]
+      },
+      {
+        id: 'en-u3',
+        title: 'Module 3 & 4: Units 7 – 12 (Passive, Conditionals, Relative Clauses & Reported Speech)',
+        lessons: [
+          { id: 'en-3-1', title: 'Units 7 & 8: Passive Voice in all tenses & Adjectives/Adverbs', teacher: 'أ. جينو', videoUrl: '', verified: false, hwUrl: '' },
+          { id: 'en-3-2', title: 'Units 9 & 10: Quantifiers, Deduction & Past Habits', teacher: 'أ. جينو', videoUrl: '', verified: false, hwUrl: '' },
+          { id: 'en-3-3', title: 'Units 11 & 12: Relative Clauses & Reported Speech', teacher: 'أ. جينو', videoUrl: '', verified: false, hwUrl: '' }
+        ]
+      },
+      {
+        id: 'en-u4',
+        title: 'Novel: Great Expectations & Writing Skills',
+        lessons: [
+          { id: 'en-4-1', title: 'Great Expectations (Chapters 1–12 Critical Thinking)', teacher: 'أ. جينو', videoUrl: '', verified: false, hwUrl: '' },
+          { id: 'en-4-2', title: 'Essay Writing, Punctuation & Translation Skills', teacher: 'أ. جينو', videoUrl: '', verified: false, hwUrl: '' }
+        ]
+      }
+    ],
+    revisions: [
+      { title: 'بوابة التعليم الإلكتروني — كتاب اللغة الإنجليزية الرسمي', note: 'نسخة الوزارة الرسمية + القصة', url: 'https://moe.gov.eg/ar/elearningenterypage/e-learning/' }
+    ],
+    books: [
+      { name: 'كتاب المعاصر (El-Moasser English)', type: 'كتاب شرح وتدريبات', url: 'https://elmoasserbooks.com/' },
+      { name: 'كتاب Gem في اللغة الإنجليزية', type: 'كتاب خارجي وتدريبات', url: 'https://moe.gov.eg/' }
+    ]
+  },
+  {
+    id: 'chem',
+    name: 'الكيمياء',
+    icon: '⚗',
+    color: 'var(--chem)',
+    teacher: 'أ. خالد صقر',
+    channelUrl: 'https://www.youtube.com/@KhaledSakr',
+    desc: 'منهج الكيمياء للصف الثالث الثانوي: العناصر الانتقالية، التحليل الكيميائي، الاتزان الكيميائي، الكيمياء الكهربية، والكيمياء العضوية.',
+    units: [
+      {
+        id: 'ch-u1',
+        title: 'الباب الأول: العناصر الانتقالية',
+        lessons: [
+          { id: 'ch-1-1', title: 'الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى والتركيب الإلكتروني', teacher: 'أ. خالد صقر', videoUrl: 'https://www.youtube.com/@KhaledSakr/playlists', verified: false, hwUrl: '' },
+          { id: 'ch-1-2', title: 'الدرس الثاني: الخواص العامة لعناصر السلسلة الانتقالية الأولى', teacher: 'أ. خالد صقر', videoUrl: 'https://www.youtube.com/@KhaledSakr/playlists', verified: false, hwUrl: '' },
+          { id: 'ch-1-3', title: 'الدرس الثالث: الحديد واستخلاصه من خاماته والسبائك', teacher: 'أ. خالد صقر', videoUrl: 'https://www.youtube.com/@KhaledSakr/playlists', verified: false, hwUrl: '' },
+          { id: 'ch-1-4', title: 'الدرس الرابع: خواص الحديد وأكاسيده', teacher: 'أ. خالد صقر', videoUrl: 'https://www.youtube.com/@KhaledSakr/playlists', verified: false, hwUrl: '' }
+        ]
+      },
+      {
+        id: 'ch-u2',
+        title: 'الباب الثاني: التحليل الكيميائي',
+        lessons: [
+          { id: 'ch-2-1', title: 'الدرس الأول: الكشف عن الأنيونات (المجموعات التحليلية الثلاث)', teacher: 'أ. خالد صقر', videoUrl: 'https://www.youtube.com/@KhaledSakr/playlists', verified: false, hwUrl: '' },
+          { id: 'ch-2-2', title: 'الدرس الثاني: الكشف عن الكاتيونات', teacher: 'أ. خالد صقر', videoUrl: 'https://www.youtube.com/@KhaledSakr/playlists', verified: false, hwUrl: '' },
+          { id: 'ch-2-3', title: 'الدرس الثالث: التحليل الكمي (المعايرة والتطاير والترسيب)', teacher: 'أ. خالد صقر', videoUrl: 'https://www.youtube.com/@KhaledSakr/playlists', verified: false, hwUrl: '' }
+        ]
+      },
+      {
+        id: 'ch-u3',
+        title: 'الباب الثالث: الاتزان الكيميائي',
+        lessons: [
+          { id: 'ch-3-1', title: 'الدرس الأول: النظام المتزن والعوامل المؤثرة على معدل التفاعل (قاعدة لوشاتيليه)', teacher: 'أ. خالد صقر', videoUrl: 'https://www.youtube.com/@KhaledSakr/playlists', verified: false, hwUrl: '' },
+          { id: 'ch-3-2', title: 'الدرس الثاني: الاتزان الأيوني وتأين الماء والأس الهيدروجيني pH', teacher: 'أ. خالد صقر', videoUrl: 'https://www.youtube.com/@KhaledSakr/playlists', verified: false, hwUrl: '' },
+          { id: 'ch-3-3', title: 'الدرس الثالث: التميؤ وحاصل الإذابة Ksp', teacher: 'أ. خالد صقر', videoUrl: 'https://www.youtube.com/@KhaledSakr/playlists', verified: false, hwUrl: '' }
+        ]
+      },
+      {
+        id: 'ch-u4',
+        title: 'الباب الرابع: الكيمياء الكهربية',
+        lessons: [
+          { id: 'ch-4-1', title: 'الدرس الأول: الخلايا الجلفانية وقطب الهيدروجين القياسي', teacher: 'أ. خالد صقر', videoUrl: 'https://www.youtube.com/@KhaledSakr/playlists', verified: false, hwUrl: '' },
+          { id: 'ch-4-2', title: 'الدرس الثاني: الخلايا الجلفانية الأولية والثانوية وتآكل المعادن', teacher: 'أ. خالد صقر', videoUrl: 'https://www.youtube.com/@KhaledSakr/playlists', verified: false, hwUrl: '' },
+          { id: 'ch-4-3', title: 'الدرس الثالث: الخلايا الإلكتروليتية وقوانين فاراداي وتطبيقات التحليل الكهربي', teacher: 'أ. خالد صقر', videoUrl: 'https://www.youtube.com/@KhaledSakr/playlists', verified: false, hwUrl: '' }
+        ]
+      },
+      {
+        id: 'ch-u5',
+        title: 'الباب الخامس: الكيمياء العضوية',
+        lessons: [
+          { id: 'ch-5-1', title: 'مقدمة الكيمياء العضوية والألكانات', teacher: 'أ. خالد صقر', videoUrl: 'https://www.youtube.com/@KhaledSakr/playlists', verified: false, hwUrl: '' },
+          { id: 'ch-5-2', title: 'الألكينات والألكاينات والهيدروكربونات الحلقية والبنزين العطري', teacher: 'أ. خالد صقر', videoUrl: 'https://www.youtube.com/@KhaledSakr/playlists', verified: false, hwUrl: '' },
+          { id: 'ch-5-3', title: 'مشتقات الهيدروكربونات: الكحولات والفينولات والأحماض الكربوكسيلية والإسترات', teacher: 'أ. خالد صقر', videoUrl: 'https://www.youtube.com/@KhaledSakr/playlists', verified: false, hwUrl: '' }
+        ]
+      }
+    ],
+    revisions: [
+      { title: 'القناة الرسمية — أ. خالد صقر (قوائم التشغيل)', note: 'شروحات الأبواب + مراجعات ليالي الامتحان', url: 'https://www.youtube.com/@KhaledSakr/playlists' },
+      { title: 'كتاب الوزارة الرسمي — الكيمياء للصف الثالث الثانوي', note: 'بوابة التعليم الإلكتروني', url: 'https://moe.gov.eg/ar/elearningenterypage/e-learning/' }
+    ],
+    books: [
+      { name: 'كتاب الامتحان في الكيمياء (شرح + أسئلة)', type: 'كتاب خارجي أساسي', url: 'https://www.elomtehan.com/' },
+      { name: 'كتاب مندليف في الكيمياء', type: 'بنك أسئلة وتدريبات', url: 'https://moe.gov.eg/' },
+      { name: 'كتاب الأيزو في الكيمياء', type: 'تدريبات وأفكار', url: 'https://moe.gov.eg/' }
+    ]
+  },
+  {
+    id: 'phys',
+    name: 'الفيزياء',
+    icon: 'ϟ',
+    color: 'var(--phys)',
+    teacher: 'أ. محمد عبد المعبود',
+    channelUrl: 'https://www.youtube.com/@mohamedabdelmaaboud',
+    desc: 'منهج الفيزياء للصف الثالث الثانوي: الكهربية والتيار المتردد (4 فصول) والفيزياء الحديثة (4 فصول).',
+    units: [
+      {
+        id: 'ph-u1',
+        title: 'الفصل الأول: التيار الكهربي وقانون أوم وقانونا كيرشوف',
+        lessons: [
+          { id: 'ph-1-1', title: 'شدة التيار وفرق الجهد والمقاومة الكهربية والمقاومة النوعية', teacher: 'أ. محمد عبد المعبود', videoUrl: 'https://www.youtube.com/@mohamedabdelmaaboud/playlists', verified: false, hwUrl: '' },
+          { id: 'ph-1-2', title: 'توصيل المقاومات على التوالي والتوازي', teacher: 'أ. محمد عبد المعبود', videoUrl: 'https://www.youtube.com/@mohamedabdelmaaboud/playlists', verified: false, hwUrl: '' },
+          { id: 'ph-1-3', title: 'قانون أوم للدائرة المغلقة وقانونا كيرشوف', teacher: 'أ. محمد عبد المعبود', videoUrl: 'https://www.youtube.com/@mohamedabdelmaaboud/playlists', verified: false, hwUrl: '' }
+        ]
+      },
+      {
+        id: 'ph-u2',
+        title: 'الفصل الثاني: التأثير المغناطيسي للتيار الكهربي وأجهزة القياس',
+        lessons: [
+          { id: 'ph-2-1', title: 'الفيض المغناطيسي وكثافة الفيض لسلك مستقيم وملف دائري ولولبي', teacher: 'أ. محمد عبد المعبود', videoUrl: 'https://www.youtube.com/@mohamedabdelmaaboud/playlists', verified: false, hwUrl: '' },
+          { id: 'ph-2-2', title: 'القوة المغناطيسية وعزم الازدواج المؤثر على ملف', teacher: 'أ. محمد عبد المعبود', videoUrl: 'https://www.youtube.com/@mohamedabdelmaaboud/playlists', verified: false, hwUrl: '' },
+          { id: 'ph-2-3', title: 'أجهزة القياس الكهربي (الجلفانومتر، الأميتر، الفولتميتر، الأوميتر)', teacher: 'أ. محمد عبد المعبود', videoUrl: 'https://www.youtube.com/@mohamedabdelmaaboud/playlists', verified: false, hwUrl: '' }
+        ]
+      },
+      {
+        id: 'ph-u3',
+        title: 'الفصل الثالث: الحث الكهرومغناطيسي',
+        lessons: [
+          { id: 'ph-3-1', title: 'قانون فاراداي وقاعدة لنز والقوة الدافعة المستحثة في سلك مستقيم', teacher: 'أ. محمد عبد المعبود', videoUrl: 'https://www.youtube.com/@mohamedabdelmaaboud/playlists', verified: false, hwUrl: '' },
+          { id: 'ph-3-2', title: 'الحث المتبادل بين ملفين والحث الذاتي لملف', teacher: 'أ. محمد عبد المعبود', videoUrl: 'https://www.youtube.com/@mohamedabdelmaaboud/playlists', verified: false, hwUrl: '' },
+          { id: 'ph-3-3', title: 'المولد الكهربي (الدينامو) والمحول الكهربي والمحرك الكهربي', teacher: 'أ. محمد عبد المعبود', videoUrl: 'https://www.youtube.com/@mohamedabdelmaaboud/playlists', verified: false, hwUrl: '' }
+        ]
+      },
+      {
+        id: 'ph-u4',
+        title: 'الفصل الرابع: دوائر التيار المتردد',
+        lessons: [
+          { id: 'ph-4-1', title: 'الأميتر الحراري ودوائر التيار المتردد (R, L, C) ودائرة RLC', teacher: 'أ. محمد عبد المعبود', videoUrl: 'https://www.youtube.com/@mohamedabdelmaaboud/playlists', verified: false, hwUrl: '' },
+          { id: 'ph-4-2', title: 'الدائرة المهتزة ودائرة الرنين', teacher: 'أ. محمد عبد المعبود', videoUrl: 'https://www.youtube.com/@mohamedabdelmaaboud/playlists', verified: false, hwUrl: '' }
+        ]
+      },
+      {
+        id: 'ph-u5',
+        title: 'الوحدة الثانية: الفيزياء الحديثة (الفصول 5 إلى 8)',
+        lessons: [
+          { id: 'ph-5-1', title: 'الفصل الخامس: ازدواجية الموجة والجسيم (إشعاع الجسم الأسود، التأثير الكهروضوئي، كومتون)', teacher: 'أ. محمد عبد المعبود', videoUrl: 'https://www.youtube.com/@mohamedabdelmaaboud/playlists', verified: false, hwUrl: '' },
+          { id: 'ph-5-2', title: 'الفصل السادس: الأطياف الذرية ونموذج بور والأشعة السينية', teacher: 'أ. محمد عبد المعبود', videoUrl: 'https://www.youtube.com/@mohamedabdelmaaboud/playlists', verified: false, hwUrl: '' },
+          { id: 'ph-5-3', title: 'الفصل السابع والثامن: الليزر والإلكترونيات الحديثة (البلورات، الوصلة الثنائية، الترانزستور، البوابات المنطقية)', teacher: 'أ. محمد عبد المعبود', videoUrl: 'https://www.youtube.com/@mohamedabdelmaaboud/playlists', verified: false, hwUrl: '' }
+        ]
+      }
+    ],
+    revisions: [
+      { title: 'القناة الرسمية — أ. محمد عبد المعبود', note: 'شروحات المنهج + مراجعات الفصول', url: 'https://www.youtube.com/@mohamedabdelmaaboud/playlists' },
+      { title: 'بوابة التعليم الإلكتروني — كتاب الفيزياء الرسمي', note: 'وزارة التربية والتعليم', url: 'https://moe.gov.eg/ar/elearningenterypage/e-learning/' }
+    ],
+    books: [
+      { name: 'كتاب الامتحان في الفيزياء (شرح + أسئلة)', type: 'كتاب خارجي أساسي', url: 'https://www.elomtehan.com/' },
+      { name: 'كتاب نيوتن في الفيزياء', type: 'تدريبات ومسائل متدرجة', url: 'https://moe.gov.eg/' },
+      { name: 'كتاب الوسام في الفيزياء', type: 'بنك أسئلة وأفكار عليا', url: 'https://moe.gov.eg/' }
+    ]
+  },
+  {
+    id: 'bio',
+    name: 'الأحياء',
+    icon: '❖',
+    color: 'var(--bio)',
+    teacher: 'د. محمد أيمن (مُختار لتغطية المنهج والرسومات وحل الكتب)',
+    channelUrl: 'https://www.youtube.com/@DrMohamedAyman',
+    desc: 'منهج الأحياء للصف الثالث الثانوي (علمي علوم): التركيب والوظيفة في الكائنات الحية + البيولوجيا الجزيئية.',
+    units: [
+      {
+        id: 'bi-u1',
+        title: 'الفصل الأول: الدعامة والحركة في الكائنات الحية',
+        lessons: [
+          { id: 'bi-1-1', title: 'الدعامة في النبات (الفسيولوجية والتركيبية)', teacher: 'د. محمد أيمن', videoUrl: 'https://www.youtube.com/@DrMohamedAyman/playlists', verified: false, hwUrl: '' },
+          { id: 'bi-1-2', title: 'الدعامة في الإنسان (الجهاز الهيكلي المحوري والطرفي)', teacher: 'د. محمد أيمن', videoUrl: 'https://www.youtube.com/@DrMohamedAyman/playlists', verified: false, hwUrl: '' },
+          { id: 'bi-1-3', title: 'الحركة في النبات وفي الإنسان (انقباض العضلة الهيكلية والوحدة الحركية)', teacher: 'د. محمد أيمن', videoUrl: 'https://www.youtube.com/@DrMohamedAyman/playlists', verified: false, hwUrl: '' }
+        ]
+      },
+      {
+        id: 'bi-u2',
+        title: 'الفصل الثاني: التنسيق الهرموني في الكائنات الحية',
+        lessons: [
+          { id: 'bi-2-1', title: 'الهرمونات النباتية والغدد الصماء في الإنسان (النخامية والدرقية والجاردرقية)', teacher: 'د. محمد أيمن', videoUrl: 'https://www.youtube.com/@DrMohamedAyman/playlists', verified: false, hwUrl: '' },
+          { id: 'bi-2-2', title: 'الغدة الكظرية والبنكرياس والغدد التناسلية وهرمونات القناة الهضمية', teacher: 'د. محمد أيمن', videoUrl: 'https://www.youtube.com/@DrMohamedAyman/playlists', verified: false, hwUrl: '' }
+        ]
+      },
+      {
+        id: 'bi-u3',
+        title: 'الفصل الثالث: التكاثر في الكائنات الحية',
+        lessons: [
+          { id: 'bi-3-1', title: 'طرق التكاثر اللاجنسي والتكاثر الجنسي وتعاقب الأجيال', teacher: 'د. محمد أيمن', videoUrl: 'https://www.youtube.com/@DrMohamedAyman/playlists', verified: false, hwUrl: '' },
+          { id: 'bi-3-2', title: 'التكاثر في النباتات الزهرية', teacher: 'د. محمد أيمن', videoUrl: 'https://www.youtube.com/@DrMohamedAyman/playlists', verified: false, hwUrl: '' },
+          { id: 'bi-3-3', title: 'التكاثر في الإنسان (الجهاز التناسلي الذكري والأنثوي ودورة الطمث والإخصاب وتكوين الجنين)', teacher: 'د. محمد أيمن', videoUrl: 'https://www.youtube.com/@DrMohamedAyman/playlists', verified: false, hwUrl: '' }
+        ]
+      },
+      {
+        id: 'bi-u4',
+        title: 'الفصل الرابع: المناعة في الكائنات الحية',
+        lessons: [
+          { id: 'bi-4-1', title: 'المناعة في النبات (التركيبية والبيوكيميائية)', teacher: 'د. محمد أيمن', videoUrl: 'https://www.youtube.com/@DrMohamedAyman/playlists', verified: false, hwUrl: '' },
+          { id: 'bi-4-2', title: 'الجهاز المناعي في الإنسان والمناعة الفطرية والمكتسبة (الخلطية والخلوية)', teacher: 'د. محمد أيمن', videoUrl: 'https://www.youtube.com/@DrMohamedAyman/playlists', verified: false, hwUrl: '' }
+        ]
+      },
+      {
+        id: 'bi-u5',
+        title: 'الباب الثاني: البيولوجيا الجزيئية (DNA و RNA وتخليق البروتين)',
+        lessons: [
+          { id: 'bi-5-1', title: 'جهود العلماء لاكتشاف المادة الوراثية وتركيب DNA وتضاعفه وإصلاح عيوبه', teacher: 'د. محمد أيمن', videoUrl: 'https://www.youtube.com/@DrMohamedAyman/playlists', verified: false, hwUrl: '' },
+          { id: 'bi-5-2', title: 'أنواع RNA والشفرة الوراثية ومراحل تخليق البروتين والهندسة الوراثية', teacher: 'د. محمد أيمن', videoUrl: 'https://www.youtube.com/@DrMohamedAyman/playlists', verified: false, hwUrl: '' }
+        ]
+      }
+    ],
+    revisions: [
+      { title: 'القناة الرسمية — د. محمد أيمن (قوائم التشغيل)', note: 'شرح المنهج بالرسومات + حل الكتب والمراجعات', url: 'https://www.youtube.com/@DrMohamedAyman/playlists' },
+      { title: 'كتاب الوزارة الرسمي — الأحياء للصف الثالث الثانوي', note: 'بوابة التعليم الإلكتروني', url: 'https://moe.gov.eg/ar/elearningenterypage/e-learning/' }
+    ],
+    books: [
+      { name: 'كتاب الامتحان في الأحياء (شرح + تدريبات)', type: 'كتاب خارجي أساسي', url: 'https://www.elomtehan.com/' },
+      { name: 'كتاب التفوق في الأحياء', type: 'بنك أسئلة ورسومات', url: 'https://moe.gov.eg/' },
+      { name: 'كتاب التميز في الأحياء', type: 'تدريبات مستويات عليا', url: 'https://moe.gov.eg/' }
+    ]
+  }
+];
+
+const STORAGE_KEY = 'roxy-study-v3';
+const DEFAULT_STATE = {
+  examDate: '2027-06-15',
+  dailyLimit: 180,
+  split: { arabic: 30, english: 30, chem: 45, phys: 45, bio: 30 },
+  completedLessons: {},
+  lastVisitedLesson: null,
+  subjectNotes: { arabic: '', english: '', chem: '', phys: '', bio: '' },
+  tasks: []
+};
+
+let state = loadState();
+let currentRoute = 'dashboard';
+let activeSubjectTab = 'curriculum';
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    return {
+      ...structuredClone(DEFAULT_STATE),
+      ...parsed,
+      split: { ...DEFAULT_STATE.split, ...(parsed.split || {}) },
+      subjectNotes: { ...DEFAULT_STATE.subjectNotes, ...(parsed.subjectNotes || {}) },
+      completedLessons: parsed.completedLessons || {},
+      tasks: Array.isArray(parsed.tasks) ? parsed.tasks : []
+    };
+  } catch (e) {
+    return structuredClone(DEFAULT_STATE);
+  }
+}
+
+function saveState(toastMsg) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  renderAll();
+  if (toastMsg) showToast(toastMsg);
+}
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._roxyToast);
+  window._roxyToast = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function getSubjectLessons(sub) {
+  return sub.units.flatMap(u => u.lessons);
+}
+
+function getSubjectStats(sub) {
+  const all = getSubjectLessons(sub);
+  const done = all.filter(l => state.completedLessons[l.id]).length;
+  const pct = all.length ? Math.round((done / all.length) * 100) : 0;
+  return { total: all.length, done, pct };
+}
+
+function getOverallStats() {
+  let total = 0, done = 0;
+  CURRICULUM.forEach(s => {
+    const st = getSubjectStats(s);
+    total += st.total;
+    done += st.done;
+  });
+  return { total, done, pct: total ? Math.round((done / total) * 100) : 0 };
+}
+
+function getDaysRemaining() {
+  const target = new Date(state.examDate + 'T00:00:00');
+  const now = new Date(todayStr() + 'T00:00:00');
+  return Math.max(0, Math.ceil((target - now) / 86400000));
+}
+
+function getTodayTasks() {
+  return state.tasks.filter(t => t.date === todayStr());
+}
+
+function getCompletedMins(arr) {
+  return arr.filter(t => t.done).reduce((sum, t) => sum + (Number(t.minutes) || 0), 0);
+}
+
+function navigate(route) {
+  currentRoute = route;
+  const isSub = route.startsWith('subject:');
+  const viewId = isSub ? 'view-subject' : `view-${route}`;
+
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === viewId));
+  document.querySelectorAll('[data-route]').forEach(btn => {
+    const r = btn.dataset.route;
+    const active = r === route || (isSub && r === 'subject:arabic' && btn.classList.contains('dock-btn'));
+    btn.classList.toggle('active', active);
+  });
+
+  const titles = {
+    dashboard: ['CLASS OF 2027 · SCIENCE', 'لوحة المتابعة'],
+    plan: ['STUDY ARCHITECTURE', 'خطة المذاكرة وتوزيع الوقت'],
+    tasks: ['DAILY FOCUS · 180 MIN', 'المهام اليومية'],
+    analytics: ['REAL-TIME METRICS', 'التقدم والإحصائيات'],
+    settings: ['SYSTEM & BACKUP', 'الإعدادات والنسخ الاحتياطي']
+  };
+
+  if (isSub) {
+    const subId = route.split(':')[1];
+    const sub = CURRICULUM.find(s => s.id === subId) || CURRICULUM[0];
+    document.getElementById('topEyebrow').textContent = `المادة الدراسية · ${sub.teacher}`;
+    document.getElementById('topTitle').textContent = sub.name;
+    renderSubjectPage(sub);
+  } else {
+    const [eyebrow, title] = titles[route] || titles.dashboard;
+    document.getElementById('topEyebrow').textContent = eyebrow;
+    document.getElementById('topTitle').textContent = title;
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderSidebarAndPills() {
+  document.getElementById('sidebarSubjects').innerHTML = CURRICULUM.map(s => {
+    const st = getSubjectStats(s);
+    const isActive = currentRoute === `subject:${s.id}`;
+    return `<button class="nav-item ${isActive ? 'active' : ''}" data-route="subject:${s.id}">
+      <span class="nav-dot" style="background:${s.color}"></span>
+      <span>${s.name}</span>
+      <span class="nav-badge">${st.pct}%</span>
+    </button>`;
+  }).join('');
+
+  document.getElementById('mobileSubjectPills').innerHTML = CURRICULUM.map(s => {
+    const isActive = currentRoute === `subject:${s.id}`;
+    return `<button class="msub-pill ${isActive ? 'active' : ''}" data-route="subject:${s.id}">${s.name}</button>`;
+  }).join('');
+
+  document.getElementById('sideLimit').textContent = state.dailyLimit;
+  document.getElementById('sideCountdown').textContent = `${getDaysRemaining()} يوم`;
+  document.getElementById('todayDatePill').textContent = new Intl.DateTimeFormat('ar-EG', {
+    weekday: 'long', day: 'numeric', month: 'long'
+  }).format(new Date());
+}
+
+function renderDashboard() {
+  const ov = getOverallStats();
+  const todayTasks = getTodayTasks();
+  const todayMins = getCompletedMins(todayTasks);
+  const days = getDaysRemaining();
+
+  document.getElementById('kpiOverall').textContent = `${ov.pct}%`;
+  document.getElementById('kpiLessonsRatio').textContent = `${ov.done} من ${ov.total} درس مكتمل`;
+  document.getElementById('kpiTodayMins').textContent = `${todayMins} د`;
+  document.getElementById('kpiLimitNote').textContent = `من الحد اليومي (${state.dailyLimit} د)`;
+  document.getElementById('kpiTasksDone').textContent = todayTasks.filter(t => t.done).length;
+  document.getElementById('kpiDaysLeft').textContent = `${days} يوم`;
+  document.getElementById('kpiTargetDate').textContent = state.examDate;
+
+  const last = state.lastVisitedLesson;
+  if (last) {
+    document.getElementById('resumeLessonTitle').textContent = last.title;
+    document.getElementById('resumeLessonMeta').textContent = `${last.subjectName} · آخر درس تفاعلت معه`;
+    document.getElementById('resumeActionBtn').onclick = () => navigate(`subject:${last.subjectId}`);
+  } else {
+    document.getElementById('resumeLessonTitle').textContent = 'ابدأ أول درس في منهج 2026/2027';
+    document.getElementById('resumeLessonMeta').textContent = 'اختر أي مادة لبدء متابعة الدروس وتحديد ما أنجزته';
+    document.getElementById('resumeActionBtn').onclick = () => navigate('subject:chem');
+  }
+
+  document.getElementById('dashboardSubjectBars').innerHTML = CURRICULUM.map(s => {
+    const st = getSubjectStats(s);
+    return `<div class="subject-row" data-route="subject:${s.id}">
+      <div class="subject-name"><span class="nav-dot" style="background:${s.color}"></span>${s.name}</div>
+      <div class="progress-track"><div class="progress-fill" style="width:${st.pct}%;background:${s.color}"></div></div>
+      <div class="subject-pct">${st.pct}%</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('dashboardTasks').innerHTML = todayTasks.length
+    ? todayTasks.slice(0, 4).map(taskMarkup).join('')
+    : `<p class="panel-sub">لا توجد مهام مسجلة اليوم بعد. اضغط على ＋ لإضافة جلسة مذاكرة.</p>`;
+
+  document.getElementById('countdownBoxes').innerHTML = `
+    <div class="cd-box"><b>${days}</b><span>يوم متبقي</span></div>
+    <div class="cd-box"><b>${Math.floor(days / 7)}</b><span>أسبوع</span></div>
+    <div class="cd-box"><b>${Math.round(days / 30)}</b><span>شهر تقريبًا</span></div>
+  `;
+
+  document.getElementById('dashboardSplitList').innerHTML = CURRICULUM.map(s => {
+    const mins = state.split[s.id] || 0;
+    const pct = Math.min(100, Math.round((mins / Math.max(1, state.dailyLimit)) * 100));
+    return `<div class="subject-row" style="cursor:default">
+      <div class="subject-name">${s.name}</div>
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${s.color}"></div></div>
+      <div class="subject-pct">${mins}د</div>
+    </div>`;
+  }).join('');
+}
+
+function renderSubjectPage(sub) {
+  const st = getSubjectStats(sub);
+  const lastInSub = state.lastVisitedLesson && state.lastVisitedLesson.subjectId === sub.id
+    ? state.lastVisitedLesson : null;
+
+  const headerHtml = `
+    <div class="subject-hero">
+      <div class="subject-hero-top">
+        <div>
+          <span style="font-size:12px;font-weight:700;color:${sub.color}">منهج الصف الثالث الثانوي 2026/2027</span>
+          <h2 style="font-size:24px;margin:4px 0">${sub.name}</h2>
+          <p class="panel-sub" style="max-width:680px">${sub.desc}</p>
+          <div class="teacher-chip">
+            <span>المدرس المعتمد: <strong>${sub.teacher}</strong></span>
+            <span>·</span>
+            <a href="${sub.channelUrl}" target="_blank" rel="noopener">القناة الرسمية ↗</a>
+          </div>
+        </div>
+        <div style="min-width:170px;text-align:left">
+          <div style="font-size:28px;font-weight:800;color:${sub.color}">${st.pct}%</div>
+          <div class="panel-sub">${st.done} من ${st.total} درس مكتمل</div>
+          <div class="progress-track" style="margin-top:8px">
+            <div class="progress-fill" style="width:${st.pct}%;background:${sub.color}"></div>
+          </div>
+        </div>
+      </div>
+
+      ${lastInSub ? `
+        <div style="margin-top:16px;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid var(--specular-soft);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <span style="font-size:12px;color:var(--text-secondary)">آخر درس وصلت إليه: <strong style="color:var(--text)">${esc(lastInSub.title)}</strong></span>
+          <a href="#lesson-${lastInSub.lessonId}" class="link-pill">الانتقال للدرس ↓</a>
+        </div>` : ''}
+    </div>
+
+    <div class="segmented">
+      <button class="seg-btn ${activeSubjectTab === 'curriculum' ? 'active' : ''}" data-subtab="curriculum">أبواب المنهج والدروس (${st.total})</button>
+      <button class="seg-btn ${activeSubjectTab === 'revisions' ? 'active' : ''}" data-subtab="revisions">مراجعات وامتحانات (${sub.revisions.length})</button>
+      <button class="seg-btn ${activeSubjectTab === 'books' ? 'active' : ''}" data-subtab="books">المراجع والكتب الخارجية (${sub.books.length})</button>
+      <button class="seg-btn ${activeSubjectTab === 'notes' ? 'active' : ''}" data-subtab="notes">ملاحظاتي في المادة</button>
+    </div>
+  `;
+
+  let bodyHtml = '';
+
+  if (activeSubjectTab === 'curriculum') {
+    bodyHtml = sub.units.map((u, idx) => {
+      const uDone = u.lessons.filter(l => state.completedLessons[l.id]).length;
+      return `
+        <div class="unit-card ${idx === 0 ? 'open' : ''}">
+          <button class="unit-header" type="button" onclick="this.parentElement.classList.toggle('open')">
+            <div>
+              <div class="unit-title">${esc(u.title)}</div>
+              <div class="unit-meta">مكتمل ${uDone} من ${u.lessons.length} دروس</div>
+            </div>
+            <span style="color:var(--gold);font-size:13px;font-weight:700">${Math.round((uDone / u.lessons.length) * 100)}% ▾</span>
+          </button>
+          <div class="unit-body">
+            ${u.lessons.map(l => {
+              const isDone = !!state.completedLessons[l.id];
+              const linkButton = l.videoUrl
+                ? `<a href="${l.videoUrl}" target="_blank" rel="noopener" class="link-pill" data-track-lesson="${l.id}" data-sub-id="${sub.id}" data-lesson-title="${esc(l.title)}">
+                    ${l.verified ? 'شرح الدرس مباشرة ↗' : 'قائمة تشغيل المدرس ↗'}
+                   </a>`
+                : `<span class="link-pill unverified">رابط الدرس الفردي لم يتم التحقق منه</span>`;
+
+              const hwButton = l.hwUrl
+                ? `<a href="${l.hwUrl}" target="_blank" rel="noopener" class="link-pill">حل الواجب ↗</a>`
+                : '';
+
+              return `
+                <div class="lesson-item ${isDone ? 'done' : ''}" id="lesson-${l.id}">
+                  <div class="lesson-left">
+                    <input type="checkbox" class="lesson-check" data-toggle-lesson="${l.id}" data-sub-id="${sub.id}" data-lesson-title="${esc(l.title)}" ${isDone ? 'checked' : ''}>
+                    <div>
+                      <div class="lesson-name">${esc(l.title)}</div>
+                      <div class="lesson-teacher">المدرس: ${esc(l.teacher)}</div>
+                    </div>
+                  </div>
+                  <div class="lesson-actions">
+                    ${linkButton}
+                    ${hwButton}
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }).join('');
+  } else if (activeSubjectTab === 'revisions') {
+    bodyHtml = `<div class="glass-panel">
+      <h3 class="panel-title" style="margin-bottom:14px">مراجعات الأبواب والامتحانات الاسترشادية</h3>
+      ${sub.revisions.map(r => `
+        <div class="task-row" style="justify-content:space-between">
+          <div>
+            <strong>${esc(r.title)}</strong>
+            <div class="panel-sub">${esc(r.note)}</div>
+          </div>
+          <a href="${r.url}" target="_blank" rel="noopener" class="link-pill">فتح المصدر ↗</a>
+        </div>`).join('')}
+    </div>`;
+  } else if (activeSubjectTab === 'books') {
+    bodyHtml = `<div class="glass-panel">
+      <h3 class="panel-title" style="margin-bottom:6px">المراجع الخارجية وكتب التدريبات</h3>
+      <p class="panel-sub" style="margin-bottom:14px">روابط رسمية للتعريف بالكتب الخارجية المعتمدة دون أي نسخ مخالفة لحقوق النشر.</p>
+      ${sub.books.map(b => `
+        <div class="task-row" style="justify-content:space-between">
+          <div>
+            <strong>${esc(b.name)}</strong>
+            <div class="panel-sub">النوع: ${esc(b.type)}</div>
+          </div>
+          <a href="${b.url}" target="_blank" rel="noopener" class="link-pill">تفاصيل المرجع ↗</a>
+        </div>`).join('')}
+    </div>`;
+  } else if (activeSubjectTab === 'notes') {
+    bodyHtml = `<div class="glass-panel">
+      <h3 class="panel-title" style="margin-bottom:6px">ملاحظاتك الشخصية في ${sub.name}</h3>
+      <p class="panel-sub" style="margin-bottom:12px">سجّل القوانين الصعبة، الأفكار المتكررة في الامتحانات، أو الأسئلة التي تحتاج مراجعتها.</p>
+      <textarea id="subjectNoteArea" rows="8" placeholder="اكتب ملاحظاتك هنا...">${esc(state.subjectNotes[sub.id] || '')}</textarea>
+      <button class="btn" style="margin-top:12px" id="saveSubjectNoteBtn" data-sub-id="${sub.id}">حفظ ملاحظات ${sub.name}</button>
+    </div>`;
+  }
+
+  document.getElementById('subjectContainer').innerHTML = headerHtml + bodyHtml;
+}
+
+function taskMarkup(t) {
+  const sub = CURRICULUM.find(s => s.id === t.subject);
+  return `<div class="task-row ${t.done ? 'done' : ''}">
+    <input type="checkbox" class="lesson-check" data-toggle-task="${t.id}" ${t.done ? 'checked' : ''}>
+    <span style="flex:1;font-size:13px">
+      ${esc(t.title)}
+      <small style="color:var(--muted);display:block">${sub ? sub.name : ''} · ${t.minutes} دقيقة</small>
+    </span>
+    <button type="button" style="color:var(--muted);padding:4px 8px" data-delete-task="${t.id}">✕</button>
+  </div>`;
+}
+
+function renderPlanAndTasks() {
+  document.getElementById('planLimitDisplay').textContent = state.dailyLimit;
+  document.getElementById('planSplitInputs').innerHTML = CURRICULUM.map(s => `
+    <div class="field">
+      <label>${s.name} (دقيقة يوميًا)</label>
+      <input type="number" min="0" max="300" id="splitInput-${s.id}" value="${state.split[s.id] || 0}">
+    </div>`).join('');
+
+  const sel = document.getElementById('newTaskSubject');
+  if (!sel.options.length) {
+    sel.innerHTML = CURRICULUM.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  }
+
+  const todayTasks = getTodayTasks();
+  const doneMins = getCompletedMins(todayTasks);
+  const pct = Math.min(100, Math.round((doneMins / Math.max(1, state.dailyLimit)) * 100));
+
+  document.getElementById('tasksPageMins').textContent = `${doneMins} د`;
+  document.getElementById('tasksPageStatus').textContent = doneMins >= state.dailyLimit
+    ? 'أتممت الحد اليومي المستهدف بنجاح!'
+    : `متبقي ${state.dailyLimit - doneMins} دقيقة للوصول إلى سقفك اليومي`;
+  document.getElementById('tasksPageBar').style.width = `${pct}%`;
+  document.getElementById('fullTasksList').innerHTML = todayTasks.length
+    ? todayTasks.map(taskMarkup).join('')
+    : `<p class="panel-sub">لا توجد مهام مسجلة اليوم.</p>`;
+}
+
+function renderAnalytics() {
+  const ov = getOverallStats();
+  const doneTasks = state.tasks.filter(t => t.done);
+  const totalMins = getCompletedMins(state.tasks);
+  const activeDays = new Set(doneTasks.map(t => t.date)).size;
+
+  document.getElementById('statLessons').textContent = `${ov.done}/${ov.total}`;
+  document.getElementById('statTasks').textContent = doneTasks.length;
+  document.getElementById('statMinutes').textContent = totalMins;
+  document.getElementById('statDays').textContent = activeDays;
+
+  const daysArr = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const mins = getCompletedMins(state.tasks.filter(t => t.date === key));
+    const label = new Intl.DateTimeFormat('ar-EG', { weekday: 'short' }).format(d);
+    daysArr.push({ label, mins });
+  }
+  const maxMins = Math.max(state.dailyLimit, ...daysArr.map(x => x.mins));
+  document.getElementById('weeklyChart').innerHTML = daysArr.map(d => {
+    const h = Math.max(6, Math.round((d.mins / maxMins) * 100));
+    return `<div class="w-col">
+      <span style="font-size:10px;color:var(--text-secondary)">${d.mins ? d.mins + 'د' : ''}</span>
+      <div class="w-bar" style="height:${h}%"></div>
+      <span class="w-lbl">${d.label}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('analyticsSubjectBars').innerHTML = CURRICULUM.map(s => {
+    const st = getSubjectStats(s);
+    return `<div class="subject-row" style="cursor:default">
+      <div class="subject-name">${s.name}</div>
+      <div class="progress-track"><div class="progress-fill" style="width:${st.pct}%;background:${s.color}"></div></div>
+      <div class="subject-pct">${st.pct}%</div>
+    </div>`;
+  }).join('');
+}
+
+function renderSettings() {
+  document.getElementById('settingExamDate').value = state.examDate;
+  document.getElementById('settingDailyLimit').value = state.dailyLimit;
+}
+
+function renderAll() {
+  renderSidebarAndPills();
+  renderDashboard();
+  renderPlanAndTasks();
+  renderAnalytics();
+  renderSettings();
+  if (currentRoute.startsWith('subject:')) {
+    const sub = CURRICULUM.find(s => s.id === currentRoute.split(':')[1]);
+    if (sub) renderSubjectPage(sub);
+  }
+}
+
+document.addEventListener('click', e => {
+  const routeBtn = e.target.closest('[data-route]');
+  if (routeBtn) {
+    navigate(routeBtn.dataset.route);
+    return;
+  }
+
+  const subTabBtn = e.target.closest('[data-subtab]');
+  if (subTabBtn) {
+    activeSubjectTab = subTabBtn.dataset.subtab;
+    const sub = CURRICULUM.find(s => s.id === currentRoute.split(':')[1]);
+    if (sub) renderSubjectPage(sub);
+    return;
+  }
+
+  const trackLink = e.target.closest('[data-track-lesson]');
+  if (trackLink) {
+    const sub = CURRICULUM.find(s => s.id === trackLink.dataset.subId);
+    state.lastVisitedLesson = {
+      subjectId: trackLink.dataset.subId,
+      lessonId: trackLink.dataset.trackLesson,
+      title: trackLink.dataset.lessonTitle,
+      subjectName: sub ? sub.name : '',
+      timestamp: Date.now()
+    };
+    saveState();
+    return;
+  }
+
+  const saveNoteBtn = e.target.closest('#saveSubjectNoteBtn');
+  if (saveNoteBtn) {
+    const subId = saveNoteBtn.dataset.subId;
+    state.subjectNotes[subId] = document.getElementById('subjectNoteArea').value;
+    saveState('تم حفظ ملاحظات المادة');
+    return;
+  }
+
+  const delTaskBtn = e.target.closest('[data-delete-task]');
+  if (delTaskBtn) {
+    state.tasks = state.tasks.filter(t => t.id !== delTaskBtn.dataset.deleteTask);
+    saveState('تم حذف المهمة');
+  }
+});
+
+document.addEventListener('change', e => {
+  if (e.target.matches('[data-toggle-lesson]')) {
+    const id = e.target.dataset.toggleLesson;
+    const subId = e.target.dataset.subId;
+    const sub = CURRICULUM.find(s => s.id === subId);
+    if (e.target.checked) {
+      state.completedLessons[id] = true;
+      state.lastVisitedLesson = {
+        subjectId: subId,
+        lessonId: id,
+        title: e.target.dataset.lessonTitle,
+        subjectName: sub ? sub.name : '',
+        timestamp: Date.now()
+      };
+      saveState('تم تسجيل الدرس كمكتمل ✓');
+    } else {
+      delete state.completedLessons[id];
+      saveState('تم إلغاء اكتمال الدرس');
+    }
+  }
+
+  if (e.target.matches('[data-toggle-task]')) {
+    const t = state.tasks.find(x => x.id === e.target.dataset.toggleTask);
+    if (t) {
+      t.done = e.target.checked;
+      saveState(t.done ? 'أحسنت! تم تسجيل الإنجاز' : 'تم تحديث المهمة');
+    }
+  }
+});
+
+document.getElementById('quickTaskBtn').addEventListener('click', () => {
+  navigate('tasks');
+  document.getElementById('newTaskTitle').focus();
+});
+
+document.getElementById('addTaskBtn').addEventListener('click', () => {
+  const title = document.getElementById('newTaskTitle').value.trim();
+  const subject = document.getElementById('newTaskSubject').value;
+  const minutes = Number(document.getElementById('newTaskMins').value);
+  if (!title || minutes < 5 || minutes > 300) {
+    showToast('أدخل عنوان المهمة ومدة صحيحة');
+    return;
+  }
+  state.tasks.push({
+    id: crypto.randomUUID(),
+    title,
+    subject,
+    minutes,
+    done: false,
+    date: todayStr()
+  });
+  document.getElementById('newTaskTitle').value = '';
+  saveState('تمت إضافة المهمة');
+});
+
+document.getElementById('clearTodayTasksBtn').addEventListener('click', () => {
+  if (confirm('هل تريد مسح مهام اليوم فقط؟')) {
+    state.tasks = state.tasks.filter(t => t.date !== todayStr());
+    saveState('تم مسح مهام اليوم');
+  }
+});
+
+document.getElementById('saveSplitBtn').addEventListener('click', () => {
+  let total = 0;
+  const next = {};
+  for (const s of CURRICULUM) {
+    const val = Number(document.getElementById(`splitInput-${s.id}`).value);
+    if (!Number.isFinite(val) || val < 0) {
+      showToast('أدخل أرقام دقائق صحيحة');
+      return;
+    }
+    next[s.id] = val;
+    total += val;
+  }
+  if (total > state.dailyLimit) {
+    showToast(`المجموع (${total} د) يتجاوز الحد اليومي (${state.dailyLimit} د)`);
+    return;
+  }
+  state.split = next;
+  saveState('تم تحديث توزيع الوقت اليومي');
+});
+
+document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+  const date = document.getElementById('settingExamDate').value;
+  const limit = Number(document.getElementById('settingDailyLimit').value);
+  if (!date || limit < 30 || limit > 600) {
+    showToast('راجع التاريخ والحد اليومي');
+    return;
+  }
+  state.examDate = date;
+  state.dailyLimit = limit;
+  saveState('تم حفظ الإعدادات');
+});
+
+document.getElementById('exportJsonBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `roxy-backup-${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('تم تحميل النسخة الاحتياطية');
+});
+
+document.getElementById('importJsonInput').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const imported = JSON.parse(await file.text());
+    if (!imported || typeof imported !== 'object') throw new Error();
+    state = { ...structuredClone(DEFAULT_STATE), ...imported };
+    saveState('تم استيراد النسخة الاحتياطية بنجاح');
+  } catch {
+    showToast('ملف النسخة الاحتياطية غير صالح');
+  }
+  e.target.value = '';
+});
+
+document.getElementById('factoryResetBtn').addEventListener('click', () => {
+  if (confirm('تحذير: سيتم مسح جميع الدروس المكتملة والمهام والملاحظات من هذا المتصفح. هل أنت متأكد؟')) {
+    state = structuredClone(DEFAULT_STATE);
+    saveState('تمت إعادة ضبط النظام');
+  }
+});
+
+renderAll();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
